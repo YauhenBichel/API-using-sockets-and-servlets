@@ -3,11 +3,11 @@ package bichel.yauhen.web.jetty.server;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.servlet.ServletHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import bichel.yauhen.web.exception.HttpHandlerNotFoundException;
 
-import javax.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServlet;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
@@ -17,11 +17,11 @@ public class JettyServer {
 
     private static final int PORT = 8090;
     private final Server jettyServer;
-    private final ServletHandler handler;
+    private final ServletContextHandler handler;
 
     public JettyServer() {
         jettyServer = new Server(PORT);
-        handler = new ServletHandler();
+        handler = new ServletContextHandler();
         jettyServer.setHandler(handler);
     }
 
@@ -35,7 +35,7 @@ public class JettyServer {
         try {
             Constructor c = Class.forName(handlerClass.getName()).getConstructor(resourceType);
             HttpServlet httpServlet = (HttpServlet) c.newInstance(resource);
-            handler.addServletWithMapping(new ServletHolder(httpServlet), path);
+            handler.addServlet(new ServletHolder(httpServlet), path);
         }  catch (InstantiationException | IllegalAccessException |
                 ClassNotFoundException | InvocationTargetException |
                 NoSuchMethodException ex) {
